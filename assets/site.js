@@ -55,19 +55,43 @@
     fitObserver.observe(scroller);
     fit();
 
-    // Einmal kurz anscrollen, damit klar ist, dass die Vorschau beweglich ist
+    // Einmal langsam durch die Vorschau scrollen: hinunter, kurz halten, wieder hoch, dann Ruhe.
+    // Sobald jemand selbst wischt, scrollt oder eine Taste drückt, hört es sofort auf.
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!calm && "IntersectionObserver" in window) {
-      const peek = new IntersectionObserver(entries => {
+      let stopped = false;
+      let frame = 0;
+      const stop = () => { stopped = true; cancelAnimationFrame(frame); };
+      ["wheel", "touchstart", "pointerdown", "keydown"].forEach(type =>
+        scroller.addEventListener(type, stop, { passive: true, once: true }));
+
+      const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const glide = (from, to, ms) => new Promise(done => {
+        const start = performance.now();
+        const step = now => {
+          if (stopped) return done(false);
+          const t = Math.min(1, (now - start) / ms);
+          scroller.scrollTop = from + (to - from) * ease(t);
+          if (t < 1) frame = requestAnimationFrame(step); else done(true);
+        };
+        frame = requestAnimationFrame(step);
+      });
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+
+      const tour = new IntersectionObserver(async entries => {
         if (!entries.some(e => e.isIntersecting)) return;
-        peek.disconnect();
-        setTimeout(() => {
-          if (scroller.scrollTop > 0) return;
-          scroller.scrollTo({ top: 160, behavior: "smooth" });
-          setTimeout(() => { if (scroller.scrollTop >= 150) scroller.scrollTo({ top: 0, behavior: "smooth" }); }, 900);
-        }, 2600);
+        tour.disconnect();
+        await wait(1800);
+        if (stopped || scroller.scrollTop > 0) return;
+        const bottom = scroller.scrollHeight - scroller.clientHeight;
+        if (bottom <= 0) return;
+        const down = Math.min(11000, Math.max(6000, bottom * 9));
+        if (!(await glide(0, bottom, down))) return;
+        await wait(900);
+        if (stopped) return;
+        await glide(scroller.scrollTop, 0, Math.max(2500, down * 0.45));
       }, { threshold: 0.6 });
-      peek.observe(phone);
+      tour.observe(phone);
     }
   }
 }
