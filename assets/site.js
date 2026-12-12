@@ -5,7 +5,7 @@
   const phone = document.querySelector(".phone");
   const scroller = phone && phone.querySelector(".scroller");
   const app = phone && phone.querySelector("[data-app]");
-  const tabs = phone && phone.querySelector(".a-tabs");
+  const tabs = phone && phone.querySelector(".a-tabbar");
 
   if (phone && scroller && app) {
     // Tageszeit wie HomeDaypart in der App
