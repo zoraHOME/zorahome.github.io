@@ -15,7 +15,9 @@
     const greet = { morning: "Guten Morgen", day: "Hallo", evening: "Guten Abend", night: "Gute Nacht" }[part];
     const hero = app.querySelector("[data-hero]");
     hero.dataset.part = part;
-    hero.querySelector("[data-hero-img]").src = "assets/hero-" + part + ".webp";
+    const img = hero.querySelector("[data-hero-img]");
+    // Pfad relativ zur Seite beibehalten (Startseite: assets/, englische Seite: ../assets/)
+    img.src = img.getAttribute("src").replace(/hero-[a-z]+\.webp$/, "hero-" + part + ".webp");
     hero.querySelector("[data-greeting]").textContent = greet + ", Anna";
 
     // Countdown bis Heiligabend (am 24. selbst: „Heute“)
