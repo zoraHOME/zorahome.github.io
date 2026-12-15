@@ -12,7 +12,10 @@
     const now = new Date();
     const h = now.getHours();
     const part = h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : h >= 17 && h < 23 ? "evening" : "night";
-    const greet = { morning: "Guten Morgen", day: "Hallo", evening: "Guten Abend", night: "Gute Nacht" }[part];
+    const en = document.documentElement.lang === "en";
+    const greet = (en
+      ? { morning: "Good morning", day: "Hello", evening: "Good evening", night: "Good night" }
+      : { morning: "Guten Morgen", day: "Hallo", evening: "Guten Abend", night: "Gute Nacht" })[part];
     const hero = app.querySelector("[data-hero]");
     hero.dataset.part = part;
     const img = hero.querySelector("[data-hero-img]");
@@ -25,12 +28,13 @@
     let eve = new Date(now.getFullYear(), 11, 24);
     if (eve < today) eve = new Date(now.getFullYear() + 1, 11, 24);
     const days = Math.round((eve - today) / 86400000);
-    app.querySelector("[data-countdown]").textContent = days === 0 ? "Heute" : String(days);
-    app.querySelector("[data-countdown-label]").textContent =
-      days === 0 ? "ist Heiligabend" : (days === 1 ? "Tag" : "Tage") + " bis Heiligabend";
+    app.querySelector("[data-countdown]").textContent = days === 0 ? (en ? "Today" : "Heute") : String(days);
+    app.querySelector("[data-countdown-label]").textContent = en
+      ? (days === 0 ? "is Christmas Eve" : (days === 1 ? "day" : "days") + " until Christmas Eve")
+      : (days === 0 ? "ist Heiligabend" : (days === 1 ? "Tag" : "Tage") + " bis Heiligabend");
 
     // Diese Woche ab Montag, heute hervorgehoben, Beispiel-Punkte je Person
-    const names = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    const names = en ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
     const sample = [["kobalt"], ["ocker", "tomate"], [], ["moos"], ["ink", "kobalt"], ["beere"], ["tomate", "moos", "ocker"]];
     const meals = [true, true, false, true, true, false, true];
     const monday = new Date(today);
